@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// جلسة دخول لوحة التحكم (الكوكي يحمل الـ id فقط)
+model Session {
+  id             String    @id
+  userId         String
+  username       String
+  avatar         String?
+  /// السيرفرات التي يملك فيها المستخدم صلاحية الإدارة: [{id,name,icon,owner,permissions}]
+  guilds         Json
+  unlocked       Boolean   @default(false)
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  ip             String?
+  userAgent      String?
+  createdAt      DateTime  @default(now())
+  lastSeenAt     DateTime  @default(now())
+  expiresAt      DateTime
+
+  @@index([userId])
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+/// كل الأحداث: من Discord (البوت) ومن اللوحة (الإدارة)
+model EventLog {
+  id         Int      @id @default(autoincrement())
+  guildId    String
+  type       String
+  source     String   @default("discord") // discord | panel | protection
+  actorId    String?
+  actorName  String?
+  targetId   String?
+  targetName String?
+  channelId  String?
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([guildId, createdAt])
+  @@index([guildId, type])
+  @@index([guildId, targetId])
+}
+
+model DailyStat {
+  guildId  String
+  day      DateTime @db.Date
+  messages Int      @default(0)
+  joins    Int      @default(0)
+  leaves   Int      @default(0)
+
+  @@id([guildId, day])
+}
+
+/// لقطة مباشرة يكتبها البوت كل دقيقة
+model GuildLive {
+  guildId     String   @id
+  name        String
+  icon        String?
+  memberCount Int
+  online      Int
+  bots        Int
+  humans      Int
+  voiceUsers  Int
+  channels    Int
+  roles       Int
+  updatedAt   DateTime @updatedAt
+}
+
+model MemberActivity {
+  guildId       String
+  userId        String
+  messageCount  Int      @default(0)
+  lastMessageAt DateTime
+
+  @@id([guildId, userId])
+  @@index([guildId, lastMessageAt])
+}
+
+model MemberNote {
+  id         Int      @id @default(autoincrement())
+  guildId    String
+  userId     String
+  authorId   String
+  authorName String
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@index([guildId, userId])
+}
+
+model Punishment {
+  id            Int      @id @default(autoincrement())
+  guildId       String
+  userId        String
+  userName      String
+  type          String // kick | ban | unban | timeout | untimeout
+  reason        String?
+  durationSec   Int?
+  moderatorId   String
+  moderatorName String
+  createdAt     DateTime @default(now())
+
+  @@index([guildId, userId])
+  @@index([guildId, moderatorId])
+}
+
+/// مستخدمو لوحة التحكم — لا أحد يدخل إلا بموافقة مالك التطبيق
+model PanelUser {
+  discordId   String    @id
+  username    String
+  avatar      String?
+  /// pending | approved | blocked
+  status      String    @default("pending")
+  /// صلاحيات اللوحة التي منحها المالك (انظر src/core/access.ts)
+  perms       String[]  @default([])
+  note        String?
+  requestedAt DateTime  @default(now())
+  approvedAt  DateTime?
+  approvedBy  String?
+  lastLoginAt DateTime?
+}
+
+/// إعدادات كل سيرفر: الحماية + قناة التقارير
+model GuildConfig {
+  guildId      String   @id
+  protection   Json
+  logChannelId String?
+  /// أنواع الأحداث التي تُرسل لقناة التقارير في Discord (فارغة = الكل)
+  logTypes     String[] @default([])
+  updatedAt    DateTime @updatedAt
+}
+
+/// حالة وضع الطوارئ مع الإعدادات السابقة لاستعادتها
+model EmergencyState {
+  guildId     String   @id
+  active      Boolean  @default(true)
+  previous    Json
+  options     Json
+  reason      String?
+  startedById String
+  startedBy   String
+  startedAt   DateTime @default(now())
+}
+
+/// الموقع العام للعصابة (صفحة التقديم، الشروط، القوانين، الإحصائيات)
+model GangSite {
+  guildId         String   @id
+  enabled         Boolean  @default(false)
+  name            String
+  tagline         String   @default("")
+  about           String   @default("")
+  bannerUrl       String?
+  accent          String   @default("220 38 38")
+  accent2         String   @default("234 179 8")
+  inviteUrl       String?
+  rules           String   @default("")
+  conditions      String   @default("")
+  questions       Json
+  open            Boolean  @default(true)
+  requireMember   Boolean  @default(true)
+  cooldownDays    Int      @default(3)
+  acceptRoleId    String?
+  notifyChannelId String?
+  acceptMessage   String   @default("")
+  rejectMessage   String   @default("")
+  updatedAt       DateTime @updatedAt
+}
+
+/// طلبات التقديم للعصابة
+model Application {
+  id           Int       @id @default(autoincrement())
+  guildId      String
+  userId       String
+  username     String
+  avatar       String?
+  /// [{id,label,answer}]
+  answers      Json
+  /// pending | accepted | rejected
+  status       String    @default("pending")
+  reviewerId   String?
+  reviewerName String?
+  reviewNote   String?
+  dmSent       Boolean?
+  roleGiven    Boolean?
+  createdAt    DateTime  @default(now())
+  reviewedAt   DateTime?
+
+  @@index([guildId, status, createdAt])
+  @@index([guildId, userId])
+}
+
