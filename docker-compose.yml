@@ -1,0 +1,15 @@
+# قاعدة بيانات PostgreSQL جاهزة — شغّلها بالأمر: docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: nexus_admin
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - nexus_db:/var/lib/postgresql/data
+volumes:
+  nexus_db:
