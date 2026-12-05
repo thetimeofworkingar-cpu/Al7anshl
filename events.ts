@@ -1,0 +1,46 @@
+// أسماء الأحداث بالعربية — مشتركة بين اللوحة والبوت
+export const EVENT_LABELS: Record<string, { label: string; tone: "ok" | "danger" | "warn" | "info" }> = {
+  member_join: { label: "دخول عضو", tone: "ok" },
+  member_leave: { label: "خروج عضو", tone: "warn" },
+  member_update: { label: "تحديث عضو", tone: "info" },
+  member_kick: { label: "طرد عضو", tone: "danger" },
+  member_ban: { label: "حظر عضو", tone: "danger" },
+  member_unban: { label: "فك حظر", tone: "ok" },
+  member_timeout: { label: "إسكات (Timeout)", tone: "warn" },
+  member_untimeout: { label: "إزالة الإسكات", tone: "ok" },
+  member_nick: { label: "تغيير اسم", tone: "info" },
+  member_role_add: { label: "إعطاء رتبة", tone: "info" },
+  member_role_remove: { label: "سحب رتبة", tone: "warn" },
+  member_note: { label: "ملاحظة إدارية", tone: "info" },
+  message_delete: { label: "حذف رسالة", tone: "danger" },
+  message_update: { label: "تعديل رسالة", tone: "info" },
+  role_create: { label: "إنشاء رتبة", tone: "ok" },
+  role_delete: { label: "حذف رتبة", tone: "danger" },
+  role_update: { label: "تعديل رتبة", tone: "info" },
+  channel_create: { label: "إنشاء روم", tone: "ok" },
+  channel_delete: { label: "حذف روم", tone: "danger" },
+  channel_update: { label: "تعديل روم", tone: "info" },
+  voice_join: { label: "دخول روم صوتي", tone: "ok" },
+  voice_leave: { label: "خروج من روم صوتي", tone: "warn" },
+  voice_move: { label: "تنقل بين الرومات الصوتية", tone: "info" },
+  panel_login: { label: "دخول للوحة", tone: "info" },
+  bot_add: { label: "إضافة بوت", tone: "warn" },
+  webhook_create: { label: "إنشاء Webhook", tone: "warn" },
+  protection_trigger: { label: "تدخل نظام الحماية", tone: "danger" },
+  raid_detected: { label: "اكتشاف هجوم RAID", tone: "danger" },
+  nuke_detected: { label: "محاولة تخريب", tone: "danger" },
+  emergency_on: { label: "تفعيل وضع الطوارئ", tone: "danger" },
+  emergency_off: { label: "إنهاء وضع الطوارئ", tone: "ok" },
+  protection_update: { label: "تعديل إعدادات الحماية", tone: "info" },
+  settings_update: { label: "تعديل الإعدادات", tone: "info" },
+  access_update: { label: "تعديل صلاحيات مستخدم اللوحة", tone: "warn" },
+  application_submit: { label: "تقديم جديد للعصابة", tone: "info" },
+  application_accept: { label: "قبول تقديم", tone: "ok" },
+  application_reject: { label: "رفض تقديم", tone: "danger" },
+  site_update: { label: "تعديل صفحة العصابة", tone: "info" },
+};
+
+export const SOURCE_LABELS: Record<string, string> = { discord: "Discord", panel: "اللوحة", protection: "الحماية", site: "الموقع" };
+
+export const eventLabel = (t: string) => EVENT_LABELS[t]?.label ?? t;
+export const eventTone = (t: string) => EVENT_LABELS[t]?.tone ?? "info";

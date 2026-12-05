@@ -1,2 +1,7 @@
 import { PrismaClient } from "@prisma/client";
-export const db = new PrismaClient({ log: ["error"] });
+
+const g = globalThis as unknown as { prisma?: PrismaClient };
+
+export const db = g.prisma ?? new PrismaClient({ log: ["error"] });
+
+if (process.env.NODE_ENV !== "production") g.prisma = db;
